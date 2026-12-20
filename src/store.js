@@ -67,8 +67,15 @@ export async function listKnownVks(db) {
   return (res?.results ?? []).map((r) => r.vk_hash);
 }
 
-/** How long a dead registration is kept before housekeeping removes it. */
-const PROVER_ROW_TTL_MS = 24 * 60 * 60_000;
+/**
+ * How long a dead registration is kept before housekeeping removes it.
+ *
+ * Must stay close to PROVER_STALE_MS (10 min): currentProver already ignores a
+ * row older than that, so keeping it for 24h only makes every DELETE and every
+ * listProvers scan pay for dead rows. The serveo tunnel gets a new hostname on
+ * each restart (about every 10 min), so a 24h TTL grew the table to ~150 rows.
+ */
+const PROVER_ROW_TTL_MS = 15 * 60_000;
 
 /**
  * Record one prover's current url.
